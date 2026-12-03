@@ -8,6 +8,8 @@
 <meta property="og:title" content="囤囤鼠 SaveSquirrel · 自己的 Switch 云存档，再加一个像 Steam 一样的游戏库">
 <meta property="og:description" content="囤囤鼠是自托管的 Switch 存档同步系统：服务器跑在你的 NAS 或电脑上，Switch 上装系统模块和 Ultrahand 插件。退出游戏自动备份，换主机时提示同步，每个版本都能回滚。网页后台还能统计每款游戏的游玩时长。">
 <meta name="theme-color" content="#141418">
+<link rel="alternate" hreflang="zh-CN" href="https://wilsonhuangau.github.io/SaveSquirrel/">
+<link rel="alternate" hreflang="en" href="https://wilsonhuangau.github.io/SaveSquirrel/en/">
 <link rel="icon" href="assets/logo.svg">
 <link rel="stylesheet" href="assets/site.css">
 <style>:root{--accent:#93C2A0}</style>
@@ -15,11 +17,11 @@
 <body id="top" data-repo="wilsonhuangau/SaveSquirrel">
 <nav class="bar"><div class="wrap">
   <a class="brand" href="#top"><img src="assets/logo.svg" alt="" width="28" height="28">囤囤鼠<span>SaveSquirrel</span></a>
-  <div class="links"><a href="#features">功能</a><a href="#shots">截图</a><a href="#install">安装</a><a href="#help">帮助</a><a href="#changelog">更新日志</a><a href="https://github.com/wilsonhuangau/SaveSquirrel">GitHub</a></div>
+  <div class="links"><a href="#features">功能</a><a href="#shots">截图</a><a href="#install">安装</a><a href="#help">帮助</a><a href="#changelog">更新日志</a><a class="lang" href="en/" hreflang="en">English</a><a href="https://github.com/wilsonhuangau/SaveSquirrel">GitHub</a></div>
 </div></nav>
 
 <header class="hero wrap">
-  <img class="icon" src="assets/logo.svg" alt="囤囤鼠" width="128" height="128">
+  <img class="icon" src="assets/logo.svg" alt="囤囤鼠 SaveSquirrel" width="128" height="128">
   <h1>囤囤鼠<span>SaveSquirrel</span></h1>
   <p class="tagline">自己的 Switch 云存档，再加一个像 Steam 一样的游戏库</p>
   <div class="cta">
@@ -27,7 +29,7 @@
     <a class="btn" href="https://github.com/wilsonhuangau/SaveSquirrel">在 GitHub 上查看</a>
   </div>
   <p class="intro">囤囤鼠是自托管的 Switch 存档同步系统：服务器跑在你的 NAS 或电脑上，Switch 上装系统模块和 Ultrahand 插件。退出游戏自动备份，换主机时提示同步，每个版本都能回滚。网页后台还能统计每款游戏的游玩时长。</p>
-  <div class="device wide"><img src="screenshots/library.jpg" alt="囤囤鼠 截图"></div>
+  <div class="device wide"><img src="screenshots/library.jpg" alt="囤囤鼠 SaveSquirrel 截图"></div>
 </header>
 
 <section id="features" class="wrap">
@@ -101,11 +103,15 @@
 
 <footer class="wrap">
   <p>囤囤鼠只备份和同步你自己主机上的存档，不涉及任何游戏文件。与任天堂无关；使用自制系统有风险，请自行承担。<br>以 MIT / GPL-2.0 许可证开源。</p>
-  <p class="dim">NX Zoo · Nintendo Switch 自制软件系列 · <a href="https://wilsonhuangau.github.io/nx-zoo/">系列主页</a> · <a href="https://github.com/wilsonhuangau">GitHub</a></p>
+  <p class="dim">NX Zoo · Nintendo Switch 自制软件系列 · <a href="https://wilsonhuangau.github.io/nx-zoo/">系列主页</a> · <a href="https://github.com/wilsonhuangau">GitHub</a> · <a href="en/" hreflang="en">English</a></p>
 </footer>
 <script>// NX Zoo product pages: latest version on the download button, release notes from GitHub, lightbox.
 (function () {
   const repo = document.body.dataset.repo;
+  const en = document.documentElement.lang === 'en';
+  const T = en
+    ? { pre: ' · pre-release', none: 'No releases yet.', fail: 'Could not load GitHub Releases right now; see the full changelog.' }
+    : { pre: ' · 预览版', none: '还没有发布版本。', fail: '暂时无法读取 GitHub Releases，请查看完整更新日志。' };
   const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
   // Tiny Markdown subset for release notes: headings, bullet lists, bold, code, links.
   function md(src) {
@@ -136,13 +142,13 @@
         const rel = list.filter((x) => !x.draft);
         if (latest && rel[0]) latest.textContent = rel[0].tag_name;
         if (!box) return;
-        if (!rel.length) { box.innerHTML = '<p class="dim center">还没有发布版本。</p>'; return; }
+        if (!rel.length) { box.innerHTML = '<p class="dim center">' + T.none + '</p>'; return; }
         box.innerHTML = rel.map((x) => '<div class="release"><h3><a href="' + x.html_url + '">' + esc(x.name || x.tag_name) + '</a><small>' +
-          esc((x.published_at || '').slice(0, 10)) + (x.prerelease ? ' · 预览版' : '') + '</small></h3><div class="body">' + md(x.body) + '</div></div>').join('');
+          esc((x.published_at || '').slice(0, 10)) + (x.prerelease ? T.pre : '') + '</small></h3><div class="body">' + md(x.body) + '</div></div>').join('');
       })
       .catch(() => {
         const box = document.querySelector('[data-releases]');
-        if (box) box.innerHTML = '<p class="dim center">暂时无法读取 GitHub Releases，请查看完整更新日志。</p>';
+        if (box) box.innerHTML = '<p class="dim center">' + T.fail + '</p>';
       });
   }
   document.addEventListener('click', (e) => {

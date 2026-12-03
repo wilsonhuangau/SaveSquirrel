@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>SaveSquirrel · Your own Switch cloud saves, plus a Steam-like game library</title>
+<meta name="description" content="SaveSquirrel is a self-hosted save sync system for the Switch: the server runs on your NAS or computer, and the Switch gets a sysmodule and an Ultrahand overlay. Saves are backed up when you quit a game, you are asked to sync when you switch consoles, and every version can be rolled back. The web back office also tracks play time for every game.">
+<meta property="og:title" content="SaveSquirrel · Your own Switch cloud saves, plus a Steam-like game library">
+<meta property="og:description" content="SaveSquirrel is a self-hosted save sync system for the Switch: the server runs on your NAS or computer, and the Switch gets a sysmodule and an Ultrahand overlay. Saves are backed up when you quit a game, you are asked to sync when you switch consoles, and every version can be rolled back. The web back office also tracks play time for every game.">
+<meta name="theme-color" content="#141418">
+<link rel="alternate" hreflang="zh-CN" href="https://wilsonhuangau.github.io/SaveSquirrel/">
+<link rel="alternate" hreflang="en" href="https://wilsonhuangau.github.io/SaveSquirrel/en/">
+<link rel="icon" href="../assets/logo.svg">
+<link rel="stylesheet" href="../assets/site.css">
+<style>:root{--accent:#93C2A0}</style>
+</head>
+<body id="top" data-repo="wilsonhuangau/SaveSquirrel">
+<nav class="bar"><div class="wrap">
+  <a class="brand" href="#top"><img src="../assets/logo.svg" alt="" width="28" height="28">SaveSquirrel<span>囤囤鼠</span></a>
+  <div class="links"><a href="#features">Features</a><a href="#shots">Screenshots</a><a href="#install">Install</a><a href="#help">Help</a><a href="#changelog">Changelog</a><a class="lang" href="../" hreflang="zh-CN">中文</a><a href="https://github.com/wilsonhuangau/SaveSquirrel">GitHub</a></div>
+</div></nav>
+
+<header class="hero wrap">
+  <img class="icon" src="../assets/logo.svg" alt="SaveSquirrel" width="128" height="128">
+  <h1>SaveSquirrel<span>囤囤鼠</span></h1>
+  <p class="tagline">Your own Switch cloud saves, plus a Steam-like game library</p>
+  <div class="cta">
+    <a class="btn primary" href="https://github.com/wilsonhuangau/SaveSquirrel/releases/latest">Download latest <span data-latest></span></a>
+    <a class="btn" href="https://github.com/wilsonhuangau/SaveSquirrel">View on GitHub</a>
+  </div>
+  <p class="intro">SaveSquirrel is a self-hosted save sync system for the Switch: the server runs on your NAS or computer, and the Switch gets a sysmodule and an Ultrahand overlay. Saves are backed up when you quit a game, you are asked to sync when you switch consoles, and every version can be rolled back. The web back office also tracks play time for every game.</p>
+  <div class="device wide"><img src="../screenshots/library.jpg" alt="SaveSquirrel screenshot"></div>
+</header>
+
+<section id="features" class="wrap">
+  <h2>Features</h2>
+  <div class="grid">
+    <div class="card"><h3>Automatic backup</h3><p>Saves are uploaded when you quit a game; if the cloud has a newer save when you start one, you are asked to sync, and warned about conflicts.</p></div>
+    <div class="card"><h3>Version history</h3><p>Every save is kept; roll back to any version on the web or on the console.</p></div>
+    <div class="card"><h3>Multiple consoles</h3><p>Several Switches share saves through sync groups, managed per user.</p></div>
+    <div class="card"><h3>JKSV and NX2Apple</h3><p>JKSV reads and writes the same saves over WebDAV, and nxnative can use it as a cloud save folder.</p></div>
+    <div class="card"><h3>Game library</h3><p>Fetches names, icons, banners and descriptions automatically; collections, hidden games, several groupings.</p></div>
+    <div class="card"><h3>Play-time stats</h3><p>Records every session and imports the console's own play-time history; daily / weekly / monthly charts and a yearly heatmap.</p></div>
+    <div class="card"><h3>Multi-user</h3><p>Accounts, registration modes, quotas and device limits: one server for the whole family.</p></div>
+    <div class="card"><h3>Online update and crash reports</h3><p>The overlay updates itself and the sysmodule in one step; after a sysmodule crash you can upload a report.</p></div>
+  </div>
+</section>
+
+<section id="shots" class="wrap">
+  <h2>Screenshots</h2>
+  <div class="shots wide">
+      <figure><img src="../screenshots/library.jpg" alt="Game library" loading="lazy" data-zoom><figcaption>Game library</figcaption></figure>
+      <figure><img src="../screenshots/stats.jpg" alt="Stats" loading="lazy" data-zoom><figcaption>Stats</figcaption></figure>
+      <figure><img src="../screenshots/overview.jpg" alt="Overview" loading="lazy" data-zoom><figcaption>Overview</figcaption></figure>
+      <figure><img src="../screenshots/saves.jpg" alt="Saves" loading="lazy" data-zoom><figcaption>Saves</figcaption></figure>
+      <figure><img src="../screenshots/library-light.jpg" alt="Light theme" loading="lazy" data-zoom><figcaption>Light theme</figcaption></figure>
+  </div>
+  <p class="dim center">Screenshot data is generated by tools/demo_seed.py; game names and icons come from titledb.</p>
+</section>
+
+<section id="install" class="wrap">
+  <h2>Quick start</h2>
+  <ol class="steps"><li>Deploy the server: <code>git clone</code> this repo, <code>cp .env.example .env</code> and set the admin account, then <code>docker compose up -d --build</code>.</li><li>Download <code>SaveSquirrel-switch.zip</code> from <a href="https://github.com/wilsonhuangau/SaveSquirrel/releases/latest">Releases</a>, extract it to the root of the SD card and reboot (requires Atmosphère and Ultrahand Overlay).</li><li>In the web back office, go to Devices → Add Switch and note the 6-digit pairing code.</li><li>On the Switch, open Ultrahand → SaveSquirrel (囤囤鼠) → Settings and enter the server address and pairing code.</li></ol>
+  <p class="dim">Full instructions are in the <a href="https://github.com/wilsonhuangau/SaveSquirrel/blob/main/README.en.md">README</a>; to build from source, see the <a href="https://github.com/wilsonhuangau/SaveSquirrel/blob/main/docs/DEVELOPMENT.md">development docs</a> (in Chinese).</p>
+</section>
+
+<section id="help" class="wrap">
+  <h2>Help</h2>
+  <h3>FAQ</h3>
+  <div class="faq">
+    <details><summary>Why does the Switch side only use http?</summary><p>The sysmodule has very little memory and no TLS. For a public server, open a separate http port for consoles while the web UI keeps using HTTPS; a leaked device token can be revoked on the web.</p></details>
+    <details><summary>Can my saves be overwritten?</summary><p>Never silently: every upload is a new version and old versions are kept; you choose on conflicts; a local save is backed up before it is replaced.</p></details>
+    <details><summary>How do I update?</summary><p>Switch side: Ultrahand → SaveSquirrel → Settings → Check for updates, then reboot. Server: git pull &amp;&amp; docker compose up -d --build.</p></details>
+    <details><summary>What does a crash report contain?</summary><p>The version, system version, and the registers and call stack from the crash report; memory dumps are removed first. Reports are public in GitHub Issues.</p></details>
+  </div>
+  <p class="dim">Can't find an answer? <a href="https://github.com/wilsonhuangau/SaveSquirrel/issues">Open an issue on GitHub</a>.</p>
+</section>
+
+<section id="changelog" class="wrap">
+  <h2>Changelog</h2>
+  <div class="releases" data-releases><p class="dim">Loading GitHub Releases…</p></div>
+  <p class="dim"><a href="https://github.com/wilsonhuangau/SaveSquirrel/blob/main/CHANGELOG.md">Full changelog</a> · <a href="https://github.com/wilsonhuangau/SaveSquirrel/blob/main/THIRD_PARTY.md">Third-party components and licenses</a></p>
+</section>
+
+<section id="series" class="wrap">
+  <h2>The NX Zoo series</h2>
+  <p class="lead">Switch homebrew apps with one design and one feel.</p>
+  <div class="series">
+    <a class="app" href="https://wilsonhuangau.github.io/VidFox/en/" style="--accent:#E07F52">
+      <img src="https://raw.githubusercontent.com/wilsonhuangau/VidFox/main/docs/assets/logo.svg" alt="" width="64" height="64" loading="lazy">
+      <div><b>VidFox <span>影狐</span></b><small>Anime, movies and TV shows on your Switch</small></div></a>
+    <a class="app" href="https://wilsonhuangau.github.io/Comicat/en/" style="--accent:#A99BE0">
+      <img src="https://raw.githubusercontent.com/wilsonhuangau/Comicat/main/docs/assets/logo.svg" alt="" width="64" height="64" loading="lazy">
+      <div><b>Comicat <span>漫猫</span></b><small>Read manga on your Switch</small></div></a>
+    <a class="app" href="https://wilsonhuangau.github.io/NiuTV/en/" style="--accent:#8EAEDC">
+      <img src="https://raw.githubusercontent.com/wilsonhuangau/NiuTV/main/docs/assets/logo.svg" alt="" width="64" height="64" loading="lazy">
+      <div><b>NiuTV <span>牛影</span></b><small>Watch the movies and shows on your fnOS NAS from your Switch</small></div></a>
+    <a class="app current" href="#top" style="--accent:#93C2A0">
+      <img src="https://raw.githubusercontent.com/wilsonhuangau/SaveSquirrel/main/docs/assets/logo.svg" alt="" width="64" height="64" loading="lazy">
+      <div><b>SaveSquirrel <span>囤囤鼠</span></b><small>Your own Switch cloud saves, plus a Steam-like game library</small></div></a>
+  </div>
+</section>
+
+<footer class="wrap">
+  <p>SaveSquirrel only backs up and syncs the saves on your own consoles and does not touch any game files. Not affiliated with Nintendo; running custom firmware carries risks, use it at your own risk.<br>Open source under the MIT / GPL-2.0 license.</p>
+  <p class="dim">NX Zoo · Nintendo Switch homebrew series · <a href="https://wilsonhuangau.github.io/nx-zoo/en/">Series home</a> · <a href="https://github.com/wilsonhuangau">GitHub</a> · <a href="../" hreflang="zh-CN">中文</a></p>
+</footer>
+<script>// NX Zoo product pages: latest version on the download button, release notes from GitHub, lightbox.
+(function () {
+  const repo = document.body.dataset.repo;
+  const en = document.documentElement.lang === 'en';
+  const T = en
+    ? { pre: ' · pre-release', none: 'No releases yet.', fail: 'Could not load GitHub Releases right now; see the full changelog.' }
+    : { pre: ' · 预览版', none: '还没有发布版本。', fail: '暂时无法读取 GitHub Releases，请查看完整更新日志。' };
+  const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  // Tiny Markdown subset for release notes: headings, bullet lists, bold, code, links.
+  function md(src) {
+    const out = [];
+    let list = false;
+    const inline = (t) => esc(t)
+      .replace(/`([^`]+)`/g, '<code>$1</code>')
+      .replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>')
+      .replace(/\[([^\]]+)\]\((https?:[^)\s]+)\)/g, '<a href="$2">$1</a>');
+    for (const raw of String(src || '').split(/\r?\n/)) {
+      const line = raw.trimEnd();
+      const li = /^\s*[-*] (.*)/.exec(line);
+      if (li) { if (!list) { out.push('<ul>'); list = true; } out.push('<li>' + inline(li[1]) + '</li>'); continue; }
+      if (list) { out.push('</ul>'); list = false; }
+      const h = /^#{1,6} (.*)/.exec(line);
+      if (h) out.push('<h4>' + inline(h[1]) + '</h4>');
+      else if (line) out.push('<p>' + inline(line) + '</p>');
+    }
+    if (list) out.push('</ul>');
+    return out.join('');
+  }
+  if (repo) {
+    fetch('https://api.github.com/repos/' + repo + '/releases?per_page=5', { headers: { Accept: 'application/vnd.github+json' } })
+      .then((r) => (r.ok ? r.json() : Promise.reject(r.status)))
+      .then((list) => {
+        const box = document.querySelector('[data-releases]');
+        const latest = document.querySelector('[data-latest]');
+        const rel = list.filter((x) => !x.draft);
+        if (latest && rel[0]) latest.textContent = rel[0].tag_name;
+        if (!box) return;
+        if (!rel.length) { box.innerHTML = '<p class="dim center">' + T.none + '</p>'; return; }
+        box.innerHTML = rel.map((x) => '<div class="release"><h3><a href="' + x.html_url + '">' + esc(x.name || x.tag_name) + '</a><small>' +
+          esc((x.published_at || '').slice(0, 10)) + (x.prerelease ? T.pre : '') + '</small></h3><div class="body">' + md(x.body) + '</div></div>').join('');
+      })
+      .catch(() => {
+        const box = document.querySelector('[data-releases]');
+        if (box) box.innerHTML = '<p class="dim center">' + T.fail + '</p>';
+      });
+  }
+  document.addEventListener('click', (e) => {
+    const img = e.target.closest('[data-zoom]');
+    if (img) {
+      const z = document.createElement('div');
+      z.className = 'zoom';
+      z.innerHTML = '<img src="' + img.src + '" alt="">';
+      z.addEventListener('click', () => z.remove());
+      document.body.appendChild(z);
+    }
+  });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') document.querySelectorAll('.zoom').forEach((z) => z.remove()); });
+})();
+</script>
+</body>
+</html>
