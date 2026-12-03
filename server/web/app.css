@@ -51,6 +51,7 @@ nav#nav { position: fixed; z-index: 15; left: 0; top: var(--top); bottom: 0; wid
 nav#nav a { display: flex; align-items: center; gap: var(--s3); min-height: var(--tap); padding: 0 var(--s3); border-radius: 8px; color: var(--fg); font-size: 14.5px; text-decoration: none; }
 nav#nav a svg { width: 20px; height: 20px; flex: none; stroke: currentColor; fill: none; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; color: var(--mute); }
 nav#nav a:hover { background: var(--surface2); }
+nav#nav a.nav-ext { margin-top: auto; color: var(--mute); font-size: 13.5px; }
 nav#nav a[aria-current="page"] { background: var(--acc-soft); color: var(--acc); font-weight: 600; }
 nav#nav a[aria-current="page"] svg { color: var(--acc); }
 main#main:focus { outline: none; }

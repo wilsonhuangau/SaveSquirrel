@@ -669,7 +669,10 @@ public:
         list->addItem(new tsl::elm::CustomDrawer([](tsl::gfx::Renderer *r, s32 x, s32 y, s32, s32) {
             r->drawString("报告公开在 GitHub Issues，只含版本和崩溃位置", false, x + 15, y + 20, 15, tsl::style::color::ColorDescription);
         }), 30);
-        list->addItem(make_button("项目主页", "github.com/wilsonhuangau/SaveSquirrel", []() {}));
+        list->addItem(new tsl::elm::CategoryHeader("关于"));
+        list->addItem(make_button("版本", APP_VERSION, []() {}));
+        list->addItem(make_button("GitHub", "github.com/wilsonhuangau/SaveSquirrel", []() {}));
+        list->addItem(make_button("许可证", "MIT · 插件 GPL-2.0", []() {}));
         refresh();
         return m_frame;
     }
