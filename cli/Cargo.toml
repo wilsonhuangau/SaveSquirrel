@@ -1,0 +1,13 @@
+[package]
+name = "savesync-cli"
+version = "0.1.0"
+edition = "2021"
+description = "SaveSquirrel desktop CLI: runs the sync core on folder saves; `selftest` = end-to-end scenarios against a server"
+
+[[bin]]
+name = "savesync-cli"
+path = "src/main.rs"
+
+[dependencies]
+savesync-core = { path = "../core" }
+serde_json = "1"

@@ -1,0 +1,12 @@
+.env
+data/
+build*/
+*.nro
+*.nsp
+*.ovl
+*.elf
+*.nacp
+*.npdm
+out/
+switch/sysmodule/*.nso
+release/

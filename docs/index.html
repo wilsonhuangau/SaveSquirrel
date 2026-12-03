@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>囤囤鼠 SaveSquirrel · 自己的 Switch 云存档，再加一个像 Steam 一样的游戏库</title>
+<meta name="description" content="囤囤鼠是自托管的 Switch 存档同步系统：服务器跑在你的 NAS 或电脑上，Switch 上装系统模块和 Ultrahand 插件。退出游戏自动备份，换主机时提示同步，每个版本都能回滚。网页后台还能统计每款游戏的游玩时长。">
+<meta property="og:title" content="囤囤鼠 SaveSquirrel · 自己的 Switch 云存档，再加一个像 Steam 一样的游戏库">
+<meta property="og:description" content="囤囤鼠是自托管的 Switch 存档同步系统：服务器跑在你的 NAS 或电脑上，Switch 上装系统模块和 Ultrahand 插件。退出游戏自动备份，换主机时提示同步，每个版本都能回滚。网页后台还能统计每款游戏的游玩时长。">
+<meta name="theme-color" content="#141418">
+<link rel="icon" href="assets/logo.svg">
+<link rel="stylesheet" href="assets/site.css">
+<style>:root{--accent:#93C2A0}</style>
+</head>
+<body id="top" data-repo="wilsonhuangau/SaveSquirrel">
+<nav class="bar"><div class="wrap">
+  <a class="brand" href="#top"><img src="assets/logo.svg" alt="" width="28" height="28">囤囤鼠<span>SaveSquirrel</span></a>
+  <div class="links"><a href="#features">功能</a><a href="#shots">截图</a><a href="#install">安装</a><a href="#help">帮助</a><a href="#changelog">更新日志</a><a href="https://github.com/wilsonhuangau/SaveSquirrel">GitHub</a></div>
+</div></nav>
+
+<header class="hero wrap">
+  <img class="icon" src="assets/logo.svg" alt="囤囤鼠" width="128" height="128">
+  <h1>囤囤鼠<span>SaveSquirrel</span></h1>
+  <p class="tagline">自己的 Switch 云存档，再加一个像 Steam 一样的游戏库</p>
+  <div class="cta">
+    <a class="btn primary" href="https://github.com/wilsonhuangau/SaveSquirrel/releases/latest">下载最新版 <span data-latest></span></a>
+    <a class="btn" href="https://github.com/wilsonhuangau/SaveSquirrel">在 GitHub 上查看</a>
+  </div>
+  <p class="intro">囤囤鼠是自托管的 Switch 存档同步系统：服务器跑在你的 NAS 或电脑上，Switch 上装系统模块和 Ultrahand 插件。退出游戏自动备份，换主机时提示同步，每个版本都能回滚。网页后台还能统计每款游戏的游玩时长。</p>
+  <div class="device wide"><img src="screenshots/library.jpg" alt="囤囤鼠 截图"></div>
+</header>
+
+<section id="features" class="wrap">
+  <h2>功能</h2>
+  <div class="grid">
+    <div class="card"><h3>自动备份</h3><p>退出游戏后自动上传存档，启动时发现云端更新就提示同步，冲突会提醒。</p></div>
+    <div class="card"><h3>版本历史</h3><p>每次存档都保留，网页或主机上都能回滚到任意版本。</p></div>
+    <div class="card"><h3>多主机共享</h3><p>多台 Switch 通过互通组共享存档，按用户分开管理。</p></div>
+    <div class="card"><h3>JKSV 与 NX2Apple</h3><p>JKSV 可通过 WebDAV 读写同一份存档，nxnative 也能当云存档用。</p></div>
+    <div class="card"><h3>游戏库</h3><p>自动抓取名称、图标、横幅和简介，收藏夹、隐藏、多种分组。</p></div>
+    <div class="card"><h3>游玩统计</h3><p>记录每一次游玩，导入主机历史时长；日 / 周 / 月图表和年度热力图。</p></div>
+    <div class="card"><h3>多用户</h3><p>账号、注册方式、配额和设备上限，一台服务器全家共用。</p></div>
+    <div class="card"><h3>在线更新与崩溃报告</h3><p>插件一键更新插件和系统模块；系统模块崩溃后可上传报告。</p></div>
+  </div>
+</section>
+
+<section id="shots" class="wrap">
+  <h2>截图</h2>
+  <div class="shots wide">
+      <figure><img src="screenshots/library.jpg" alt="游戏库" loading="lazy" data-zoom><figcaption>游戏库</figcaption></figure>
+      <figure><img src="screenshots/stats.jpg" alt="统计" loading="lazy" data-zoom><figcaption>统计</figcaption></figure>
+      <figure><img src="screenshots/overview.jpg" alt="概览" loading="lazy" data-zoom><figcaption>概览</figcaption></figure>
+      <figure><img src="screenshots/saves.jpg" alt="存档" loading="lazy" data-zoom><figcaption>存档</figcaption></figure>
+      <figure><img src="screenshots/library-light.jpg" alt="浅色主题" loading="lazy" data-zoom><figcaption>浅色主题</figcaption></figure>
+  </div>
+  <p class="dim center">截图数据由 tools/demo_seed.py 生成，游戏名称和图标来自 titledb。</p>
+</section>
+
+<section id="install" class="wrap">
+  <h2>快速开始</h2>
+  <ol class="steps"><li>部署服务器：<code>git clone</code> 本仓库，<code>cp .env.example .env</code> 并设置管理员账号，然后 <code>docker compose up -d --build</code>。</li><li>在 <a href="https://github.com/wilsonhuangau/SaveSquirrel/releases/latest">Releases</a> 下载 <code>SaveSquirrel-switch.zip</code>，解压到 SD 卡根目录并重启（需要 Atmosphère 和 Ultrahand Overlay）。</li><li>网页后台 设备 → 添加 Switch，记下 6 位配对码。</li><li>Switch 上打开 Ultrahand → 囤囤鼠 → 设置，填入服务器地址和配对码。</li></ol>
+  <p class="dim">完整说明见 <a href="https://github.com/wilsonhuangau/SaveSquirrel#readme">README</a>；从源码构建见 <a href="https://github.com/wilsonhuangau/SaveSquirrel/blob/main/docs/DEVELOPMENT.md">开发文档</a>。</p>
+</section>
+
+<section id="help" class="wrap">
+  <h2>使用帮助</h2>
+  <h3>常见问题</h3>
+  <div class="faq">
+    <details><summary>Switch 端为什么只能用 http？</summary><p>系统模块内存很小，没有 TLS。公网部署时给主机单独开一个 http 端口，网页仍走 HTTPS；设备令牌泄露后可以在网页上吊销。</p></details>
+    <details><summary>存档会被覆盖吗？</summary><p>不会无声覆盖：每次上传都是新版本，旧版本保留；冲突时由你选择；本地存档被替换前也会先备份。</p></details>
+    <details><summary>怎么更新？</summary><p>Switch 端：Ultrahand → 囤囤鼠 → 设置 → 检查更新，重启生效。服务器：git pull &amp;&amp; docker compose up -d --build。</p></details>
+    <details><summary>崩溃报告会上传什么？</summary><p>版本号、系统版本和崩溃报告里的寄存器与调用栈，内存转储会先删掉；公开在 GitHub Issues。</p></details>
+  </div>
+  <p class="dim">没有找到答案？<a href="https://github.com/wilsonhuangau/SaveSquirrel/issues">在 GitHub 提交问题</a>。</p>
+</section>
+
+<section id="changelog" class="wrap">
+  <h2>更新日志</h2>
+  <div class="releases" data-releases><p class="dim">正在读取 GitHub Releases…</p></div>
+  <p class="dim"><a href="https://github.com/wilsonhuangau/SaveSquirrel/blob/main/CHANGELOG.md">完整更新日志</a> · <a href="https://github.com/wilsonhuangau/SaveSquirrel/blob/main/THIRD_PARTY.md">第三方组件与许可证</a></p>
+</section>
+
+<section id="series" class="wrap">
+  <h2>NX Zoo 系列</h2>
+  <p class="lead">同一套设计、同一种手感的 Switch 自制软件。</p>
+  <div class="series">
+    <a class="app" href="https://wilsonhuangau.github.io/VidFox/" style="--accent:#E07F52">
+      <img src="https://raw.githubusercontent.com/wilsonhuangau/VidFox/main/docs/assets/logo.svg" alt="" width="64" height="64" loading="lazy">
+      <div><b>影狐 <span>VidFox</span></b><small>在 Switch 上看动漫、电影和电视剧</small></div></a>
+    <a class="app" href="https://wilsonhuangau.github.io/Comicat/" style="--accent:#A99BE0">
+      <img src="https://raw.githubusercontent.com/wilsonhuangau/Comicat/main/docs/assets/logo.svg" alt="" width="64" height="64" loading="lazy">
+      <div><b>漫猫 <span>Comicat</span></b><small>在 Switch 上看漫画</small></div></a>
+    <a class="app" href="https://wilsonhuangau.github.io/NiuTV/" style="--accent:#8EAEDC">
+      <img src="https://raw.githubusercontent.com/wilsonhuangau/NiuTV/main/docs/assets/logo.svg" alt="" width="64" height="64" loading="lazy">
+      <div><b>牛影 <span>NiuTV</span></b><small>在 Switch 上看飞牛 NAS 里的电影和剧集</small></div></a>
+    <a class="app current" href="#top" style="--accent:#93C2A0">
+      <img src="https://raw.githubusercontent.com/wilsonhuangau/SaveSquirrel/main/docs/assets/logo.svg" alt="" width="64" height="64" loading="lazy">
+      <div><b>囤囤鼠 <span>SaveSquirrel</span></b><small>自己的 Switch 云存档，再加一个像 Steam 一样的游戏库</small></div></a>
+  </div>
+</section>
+
+<footer class="wrap">
+  <p>囤囤鼠只备份和同步你自己主机上的存档，不涉及任何游戏文件。与任天堂无关；使用自制系统有风险，请自行承担。<br>以 MIT / GPL-2.0 许可证开源。</p>
+  <p class="dim">NX Zoo · Nintendo Switch 自制软件系列 · <a href="https://wilsonhuangau.github.io/nx-zoo/">系列主页</a> · <a href="https://github.com/wilsonhuangau">GitHub</a></p>
+</footer>
+<script>// NX Zoo product pages: latest version on the download button, release notes from GitHub, lightbox.
+(function () {
+  const repo = document.body.dataset.repo;
+  const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  // Tiny Markdown subset for release notes: headings, bullet lists, bold, code, links.
+  function md(src) {
+    const out = [];
+    let list = false;
+    const inline = (t) => esc(t)
+      .replace(/`([^`]+)`/g, '<code>$1</code>')
+      .replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>')
+      .replace(/\[([^\]]+)\]\((https?:[^)\s]+)\)/g, '<a href="$2">$1</a>');
+    for (const raw of String(src || '').split(/\r?\n/)) {
+      const line = raw.trimEnd();
+      const li = /^\s*[-*] (.*)/.exec(line);
+      if (li) { if (!list) { out.push('<ul>'); list = true; } out.push('<li>' + inline(li[1]) + '</li>'); continue; }
+      if (list) { out.push('</ul>'); list = false; }
+      const h = /^#{1,6} (.*)/.exec(line);
+      if (h) out.push('<h4>' + inline(h[1]) + '</h4>');
+      else if (line) out.push('<p>' + inline(line) + '</p>');
+    }
+    if (list) out.push('</ul>');
+    return out.join('');
+  }
+  if (repo) {
+    fetch('https://api.github.com/repos/' + repo + '/releases?per_page=5', { headers: { Accept: 'application/vnd.github+json' } })
+      .then((r) => (r.ok ? r.json() : Promise.reject(r.status)))
+      .then((list) => {
+        const box = document.querySelector('[data-releases]');
+        const latest = document.querySelector('[data-latest]');
+        const rel = list.filter((x) => !x.draft);
+        if (latest && rel[0]) latest.textContent = rel[0].tag_name;
+        if (!box) return;
+        if (!rel.length) { box.innerHTML = '<p class="dim center">还没有发布版本。</p>'; return; }
+        box.innerHTML = rel.map((x) => '<div class="release"><h3><a href="' + x.html_url + '">' + esc(x.name || x.tag_name) + '</a><small>' +
+          esc((x.published_at || '').slice(0, 10)) + (x.prerelease ? ' · 预览版' : '') + '</small></h3><div class="body">' + md(x.body) + '</div></div>').join('');
+      })
+      .catch(() => {
+        const box = document.querySelector('[data-releases]');
+        if (box) box.innerHTML = '<p class="dim center">暂时无法读取 GitHub Releases，请查看完整更新日志。</p>';
+      });
+  }
+  document.addEventListener('click', (e) => {
+    const img = e.target.closest('[data-zoom]');
+    if (img) {
+      const z = document.createElement('div');
+      z.className = 'zoom';
+      z.innerHTML = '<img src="' + img.src + '" alt="">';
+      z.addEventListener('click', () => z.remove());
+      document.body.appendChild(z);
+    }
+  });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') document.querySelectorAll('.zoom').forEach((z) => z.remove()); });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,22 @@
+[package]
+name = "savesync-hosttest-shim"
+version = "0.1.0"
+edition = "2021"
+
+[lib]
+crate-type = ["staticlib"]
+path = "src/lib.rs"
+
+[dependencies]
+savesync-core = { path = "../../../../core" }
+
+# opt-level 2 like the Switch build, but NO LTO / default codegen units: with LTO the host compiler builds the
+# CompressorOxide box in place (18 KB peak), hiding the ~80 KB frame the Switch build has. Without LTO the
+# host frame (~80 KB) matches the real crash, so the 64 KB stack guard test fails as it should.
+[profile.release]
+panic = "abort"
+opt-level = 2
+lto = false
+debug = 1
+
+[workspace]

@@ -1,0 +1,24 @@
+# Local test:  cp .env.example .env && docker compose up -d --build
+# On the NAS: same file; change the volume to a NAS share, e.g. /vol1/1000/SaveSync:/data
+services:
+  savesync:
+    build: ./server
+    image: savesync-server:latest
+    container_name: savesync
+    restart: unless-stopped
+    ports:
+      - "${SAVESYNC_PORT:-8080}:8080"
+    environment:
+      SAVESYNC_TOKEN: ${SAVESYNC_TOKEN:-}
+      SAVESYNC_USER: ${SAVESYNC_USER:-admin}
+      SAVESYNC_PASS: ${SAVESYNC_PASS:?set SAVESYNC_PASS in .env}
+      SAVESYNC_KEEP: ${SAVESYNC_KEEP:-30}
+      SAVESYNC_MAX_MB: ${SAVESYNC_MAX_MB:-512}
+      # public service (DESIGN 9): see README "Public server"
+      SAVESYNC_PUBLIC_URL: ${SAVESYNC_PUBLIC_URL:-}
+      SAVESYNC_CONSOLE_URL: ${SAVESYNC_CONSOLE_URL:-}
+      SAVESYNC_TRUST_PROXY: ${SAVESYNC_TRUST_PROXY:-0}
+      SAVESYNC_TITLEDB: ${SAVESYNC_TITLEDB:-CN.zh,HK.zh,US.en}
+      TZ: ${TZ:-Australia/Sydney}
+    volumes:
+      - ${SAVESYNC_DATA_DIR:-./data}:/data

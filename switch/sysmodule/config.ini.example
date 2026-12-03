@@ -1,0 +1,12 @@
+; OPTIONAL. The Ultrahand overlay (SaveSquirrel -> settings) can configure everything: server IP + pairing code.
+; Only copy this to sdmc:/config/SaveSquirrel/config.ini if you prefer to edit by hand.
+; SaveSquirrel: copy to sdmc:/config/SaveSquirrel/config.ini and edit.
+server=http://192.168.1.10:8080
+token=change-me
+device=switch-oled
+; idle_interval is ignored: idle sync runs at boot, after each wake from sleep and on overlay sync
+idle_interval=300
+; relaunch only works on firmware <= 17.0.1 (18.0.0+: you are asked to reopen the game)
+relaunch=1
+enabled=1
+max_mb=512
