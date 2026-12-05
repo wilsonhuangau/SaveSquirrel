@@ -68,7 +68,7 @@
   <h2>Help</h2>
   <h3>FAQ</h3>
   <div class="faq">
-    <details><summary>Why does the Switch side only use http?</summary><p>The sysmodule has very little memory and no TLS. For a public server, open a separate http port for consoles while the web UI keeps using HTTPS; a leaked device token can be revoked on the web.</p></details>
+    <details><summary>Can the Switch side use https?</summary><p>Yes (experimental): the console connects through the system ssl service; set the server port to 443 in the overlay and keep the console clock correct. You can still use http: for a public server, open a separate http port for consoles while the web UI keeps using HTTPS; a leaked device token can be revoked on the web.</p></details>
     <details><summary>Can my saves be overwritten?</summary><p>Never silently: every upload is a new version and old versions are kept; you choose on conflicts; a local save is backed up before it is replaced.</p></details>
     <details><summary>How do I update?</summary><p>Switch side: Ultrahand → SaveSquirrel → Settings → Check for updates, then reboot. Server: git pull &amp;&amp; docker compose up -d --build.</p></details>
     <details><summary>What does a crash report contain?</summary><p>The version, system version, and the registers and call stack from the crash report; memory dumps are removed first. Reports are public in GitHub Issues.</p></details>

@@ -14,6 +14,7 @@
 #include <string.h>
 #include <sys/socket.h>
 #include <sys/stat.h>
+#include <sys/time.h>
 #include <sys/types.h>
 #include <time.h>
 #include <unistd.h>
@@ -233,6 +234,169 @@ int64_t ssh_recv(int fd, void *buf, size_t n, int timeout_ms) {
 }
 
 void ssh_sock_close(int fd) { close(fd); }
+
+/* ---- TLS ---- */
+
+#ifdef __SWITCH__
+#include <switch.h>
+
+#define SSH_TLS_MAX 3 /* keep in step with num_bsd_sessions' worth of concurrent requests (one at a time in practice) */
+
+typedef struct {
+    int used;
+    SslConnection conn;
+} TlsSlot;
+
+static TlsSlot g_tls[SSH_TLS_MAX];
+static SslContext g_ssl_ctx;
+static int g_ssl_state; /* 0 = not tried, 1 = ready, -1 = failed */
+static Mutex g_tls_lock;
+
+static void tls_log_rc(const char *what, Result rc) {
+    char l[160];
+    snprintf(l, sizeof l, "%s failed: 2%03u-%04u (0x%x)", what, R_MODULE(rc), R_DESCRIPTION(rc), (unsigned)rc);
+    ssh_log(2, l);
+}
+
+/* Called with g_tls_lock held. */
+static int tls_init(void) {
+    if (g_ssl_state != 0) return g_ssl_state > 0 ? 0 : SSH_ERR;
+    Result rc = sslInitialize(SSH_TLS_MAX);
+    if (R_FAILED(rc)) {
+        tls_log_rc("sslInitialize", rc);
+        g_ssl_state = -1;
+        return SSH_ERR;
+    }
+    rc = sslCreateContext(&g_ssl_ctx, SslVersion_Auto);
+    if (R_FAILED(rc)) {
+        tls_log_rc("sslCreateContext", rc);
+        sslExit();
+        g_ssl_state = -1;
+        return SSH_ERR;
+    }
+    g_ssl_state = 1;
+    return 0;
+}
+
+int ssh_tls_open(int fd, const char *host, int timeout_ms) {
+    int h = SSH_ERR;
+    mutexLock(&g_tls_lock);
+    if (tls_init() == 0) {
+        for (int i = 0; i < SSH_TLS_MAX; i++) {
+            if (!g_tls[i].used) {
+                g_tls[i].used = 1;
+                h = i;
+                break;
+            }
+        }
+        if (h < 0) ssh_log(2, "tls: no free session slot");
+    }
+    mutexUnlock(&g_tls_lock);
+    if (h < 0) return SSH_ERR;
+
+    TlsSlot *s = &g_tls[h];
+    Result rc;
+    /* The ssl service does its own blocking I/O on the descriptor: hand it a blocking socket with timeouts. */
+    int fl = fcntl(fd, F_GETFL, 0);
+    fcntl(fd, F_SETFL, fl & ~O_NONBLOCK);
+    struct timeval tv;
+    tv.tv_sec = timeout_ms / 1000;
+    tv.tv_usec = (timeout_ms % 1000) * 1000;
+    setsockopt(fd, SOL_SOCKET, SO_RCVTIMEO, &tv, sizeof tv);
+    setsockopt(fd, SOL_SOCKET, SO_SNDTIMEO, &tv, sizeof tv);
+
+    rc = sslContextCreateConnection(&g_ssl_ctx, &s->conn);
+    if (R_FAILED(rc)) {
+        tls_log_rc("sslContextCreateConnection", rc);
+        goto fail_slot;
+    }
+    rc = sslConnectionSetSocketDescriptor(&s->conn, fd);
+    if (R_FAILED(rc)) {
+        tls_log_rc("sslConnectionSetSocketDescriptor", rc);
+        goto fail_conn;
+    }
+    rc = sslConnectionSetHostName(&s->conn, host, strlen(host));
+    if (R_FAILED(rc)) {
+        tls_log_rc("sslConnectionSetHostName", rc);
+        goto fail_conn;
+    }
+    rc = sslConnectionSetVerifyOption(&s->conn, SslVerifyOption_PeerCa | SslVerifyOption_HostName | SslVerifyOption_DateCheck);
+    if (R_FAILED(rc)) {
+        tls_log_rc("sslConnectionSetVerifyOption", rc);
+        goto fail_conn;
+    }
+    rc = sslConnectionSetIoMode(&s->conn, SslIoMode_Blocking);
+    if (R_FAILED(rc)) {
+        tls_log_rc("sslConnectionSetIoMode", rc);
+        goto fail_conn;
+    }
+    rc = sslConnectionDoHandshake(&s->conn, NULL, NULL, NULL, 0);
+    if (R_FAILED(rc)) {
+        tls_log_rc("TLS handshake", rc);
+        goto fail_conn;
+    }
+    return h;
+
+fail_conn:
+    sslConnectionClose(&s->conn);
+fail_slot:
+    mutexLock(&g_tls_lock);
+    s->used = 0;
+    mutexUnlock(&g_tls_lock);
+    return SSH_ERR;
+}
+
+int64_t ssh_tls_send(int h, const void *buf, size_t n, int timeout_ms) {
+    (void)timeout_ms; /* SO_SNDTIMEO was set on the socket */
+    if (h < 0 || h >= SSH_TLS_MAX || !g_tls[h].used) return SSH_ERR;
+    const char *p = (const char *)buf;
+    size_t left = n;
+    while (left > 0) {
+        u32 out = 0;
+        Result rc = sslConnectionWrite(&g_tls[h].conn, p, left, &out);
+        if (R_FAILED(rc)) {
+            tls_log_rc("sslConnectionWrite", rc);
+            return SSH_ERR;
+        }
+        if (out == 0) return SSH_ERR;
+        p += out;
+        left -= out;
+    }
+    return (int64_t)n;
+}
+
+int64_t ssh_tls_recv(int h, void *buf, size_t n, int timeout_ms) {
+    (void)timeout_ms; /* SO_RCVTIMEO was set on the socket */
+    if (h < 0 || h >= SSH_TLS_MAX || !g_tls[h].used) return SSH_ERR;
+    u32 out = 0;
+    Result rc = sslConnectionRead(&g_tls[h].conn, buf, n, &out);
+    if (R_FAILED(rc)) {
+        tls_log_rc("sslConnectionRead", rc);
+        return SSH_ERR;
+    }
+    return (int64_t)out; /* 0 = the peer closed the session */
+}
+
+void ssh_tls_close(int h) {
+    if (h < 0 || h >= SSH_TLS_MAX || !g_tls[h].used) return;
+    sslConnectionClose(&g_tls[h].conn);
+    mutexLock(&g_tls_lock);
+    g_tls[h].used = 0;
+    mutexUnlock(&g_tls_lock);
+}
+
+#else /* host builds (tests, CLI): no TLS stack, http:// only */
+
+int ssh_tls_open(int fd, const char *host, int timeout_ms) {
+    (void)fd; (void)host; (void)timeout_ms;
+    ssh_log(2, "https is not available in this build (Switch only)");
+    return SSH_ERR;
+}
+int64_t ssh_tls_send(int h, const void *buf, size_t n, int timeout_ms) { (void)h; (void)buf; (void)n; (void)timeout_ms; return SSH_ERR; }
+int64_t ssh_tls_recv(int h, void *buf, size_t n, int timeout_ms) { (void)h; (void)buf; (void)n; (void)timeout_ms; return SSH_ERR; }
+void ssh_tls_close(int h) { (void)h; }
+
+#endif
 
 /* ---- misc ---- */
 

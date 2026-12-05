@@ -350,16 +350,19 @@ struct Keyboard {
     void backspace() { if (!text.empty()) text.pop_back(); }
 };
 
-// "http://host:port/" -> "host:port" (what the keyboard edits)
+// "http://host:port/" -> "host:port" (what the keyboard edits); "https://host" -> "host:443"
 inline std::string server_text(const std::string &url) {
     std::string t = url;
+    bool https = false;
     if (t.rfind("http://", 0) == 0) t = t.substr(7);
+    else if (t.rfind("https://", 0) == 0) { t = t.substr(8); https = true; }
     while (!t.empty() && t.back() == '/') t.pop_back();
+    if (https && t.find(':') == std::string::npos) t += ":443";
     for (char &ch : t) if (ch >= 'A' && ch <= 'Z') ch = (char)(ch - 'A' + 'a');
     return t;
 }
 
-// host[:port] -> "http://host[:port]"; "" when invalid (host: a-z 0-9 . -, labels 1-63, no edge '-'; port 1-65535)
+// host[:port] -> "http://host[:port]", or "https://host" for port 443; "" when invalid (host: a-z 0-9 . -, labels 1-63, no edge '-'; port 1-65535)
 inline std::string server_from_text(const std::string &text) {
     std::string t = server_text(text);
     std::string host = t, port;
@@ -382,6 +385,7 @@ inline std::string server_from_text(const std::string &text) {
         int p = atoi(port.c_str());
         if (p < 1 || p > 65535) return "";
     }
+    if (colon != std::string::npos && port == "443") return "https://" + host; // port 443 means TLS
     return "http://" + t;
 }
 

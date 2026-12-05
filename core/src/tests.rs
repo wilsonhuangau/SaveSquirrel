@@ -295,7 +295,14 @@ fn config_and_misc_parsing() {
     assert_eq!(fmt_utc(1_795_600_800), "2026-11-25 10:00");
     let u = parse_url("http://nas.local:8080/base/").unwrap();
     assert_eq!((u.host.as_str(), u.port, u.base.as_str()), ("nas.local", 8080, "/base"));
-    assert!(parse_url("https://x").is_err());
+    assert!(!u.tls);
+    let u = parse_url("https://saves.example.com/").unwrap();
+    assert_eq!((u.host.as_str(), u.port, u.base.as_str(), u.tls), ("saves.example.com", 443, "", true));
+    let u = parse_url("https://[::1]:8443/b").unwrap();
+    assert_eq!((u.host.as_str(), u.port, u.base.as_str(), u.tls), ("::1", 8443, "/b", true));
+    assert_eq!(parse_url("http://x").unwrap().port, 80);
+    assert!(parse_url("ftp://x").is_err());
+    assert!(parse_url("saves.example.com").is_err());
     use crate::cmd::*;
     let t = "0100000000001234";
     assert_eq!(parse(&std::format!("restore u1 {t} 3")).unwrap(), Command::Restore { uid: "u1".into(), title: t.into(), rev: 3 });

@@ -78,6 +78,9 @@ int main(int argc, char **argv) {
         CHECK(ss::server_from_text("saves.example.com:8080") == "http://saves.example.com:8080");
         CHECK(ss::server_from_text("192.168.0.50:8080") == "http://192.168.0.50:8080");
         CHECK(ss::server_from_text("nas") == "http://nas");
+        CHECK(ss::server_from_text("saves.example.com:443") == "https://saves.example.com");
+        CHECK(ss::server_text("https://saves.example.com") == "saves.example.com:443");
+        CHECK(ss::server_text("https://saves.example.com:8443/") == "saves.example.com:8443");
         CHECK(ss::server_from_text("http://a-b.c") == "http://a-b.c");
         CHECK(ss::server_from_text("").empty());
         CHECK(ss::server_from_text("a..b").empty());

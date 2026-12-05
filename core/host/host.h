@@ -46,6 +46,14 @@ int64_t ssh_send(int fd, const void *buf, size_t n, int timeout_ms); /* sends ev
 int64_t ssh_recv(int fd, void *buf, size_t n, int timeout_ms);       /* >0 bytes, 0 EOF, SSH_TIMEOUT, SSH_ERR */
 void ssh_sock_close(int fd);
 
+/* ---- TLS over a connected socket (Switch: the system `ssl` service; other builds: not available) ----
+ * ssh_tls_open verifies the chain against the system CA store, the host name and the dates, and returns a
+ * handle >= 0 (or SSH_ERR). The socket stays owned by the caller: close the handle first, then the fd. */
+int ssh_tls_open(int fd, const char *host, int timeout_ms);
+int64_t ssh_tls_send(int h, const void *buf, size_t n, int timeout_ms); /* sends everything */
+int64_t ssh_tls_recv(int h, void *buf, size_t n, int timeout_ms);       /* >0 bytes, 0 EOF, SSH_TIMEOUT, SSH_ERR */
+void ssh_tls_close(int h);
+
 /* ---- misc ---- */
 int64_t ssh_unix_time(void);
 uint64_t ssh_monotonic_ms(void);

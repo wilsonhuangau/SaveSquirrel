@@ -39,8 +39,14 @@ NX2Apple keep working with their old credentials (back up the data folder first 
 - Put the web UI behind a TLS reverse proxy and set `SAVESYNC_PUBLIC_URL=https://saves.example.com`
   and `SAVESYNC_TRUST_PROXY=1` (client IPs for the login rate limit, Secure cookies). Caddy:
   `saves.example.com { reverse_proxy savesync:8080 }`.
-- **Consoles speak plain HTTP only** (the sysmodule has no TLS). Give them a plain-http address,
-  e.g. the container port published directly or a second `http://` site in the proxy, and set
+- **Consoles can use https** (experimental): `core/host/host.c` wraps the system `ssl` service
+  (libnx `ssl.h`: system CA store, host name and date checks), so an `https://host[:port]` server
+  works with a normal proxy certificate such as Let's Encrypt; set
+  `SAVESYNC_CONSOLE_URL=https://saves.example.com`. The console clock must be right (the date
+  check fails otherwise) and the proxy must allow request bodies as large as `SAVESYNC_MAX_MB`.
+  In the overlay keyboard, port `443` means https. Host builds (CLI, tests) have no TLS: http only.
+- **Or plain HTTP**: give consoles a plain-http address, e.g. the container port published
+  directly or a second `http://` site in the proxy, and set
   `SAVESYNC_CONSOLE_URL=http://saves.example.com:8080`; the web UI shows it in 添加 Switch.
   The device token travels unencrypted on that path, so prefer a VPN or LAN for consoles where
   you can; a stolen token only reaches that account and can be revoked in 设备.

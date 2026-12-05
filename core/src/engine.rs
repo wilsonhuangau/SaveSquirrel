@@ -1204,7 +1204,7 @@ impl Core {
             "server" => {
                 let v = value.trim_end_matches('/');
                 if crate::http::parse_url(v).is_err() {
-                    return bad_v("bad server url (http://host:port)");
+                    return bad_v("bad server url (http(s)://host:port)");
                 }
                 if v != self.cfg.server {
                     self.cfg.token.clear();

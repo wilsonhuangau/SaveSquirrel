@@ -27,6 +27,10 @@ extern "C" {
     fn ssh_send(fd: c_int, buf: *const c_void, n: usize, timeout_ms: c_int) -> i64;
     fn ssh_recv(fd: c_int, buf: *mut c_void, n: usize, timeout_ms: c_int) -> i64;
     fn ssh_sock_close(fd: c_int);
+    fn ssh_tls_open(fd: c_int, host: *const c_char, timeout_ms: c_int) -> c_int;
+    fn ssh_tls_send(h: c_int, buf: *const c_void, n: usize, timeout_ms: c_int) -> i64;
+    fn ssh_tls_recv(h: c_int, buf: *mut c_void, n: usize, timeout_ms: c_int) -> i64;
+    fn ssh_tls_close(h: c_int);
     fn ssh_unix_time() -> i64;
     fn ssh_monotonic_ms() -> u64;
     fn ssh_log(level: c_int, line: *const c_char);
@@ -344,24 +348,44 @@ pub fn parent(path: &str) -> &str {
 
 // ---- sockets -----------------------------------------------------------------------------
 
+/// Time allowed for the TLS handshake (certificate chain + key exchange on a Switch CPU).
+const TLS_HANDSHAKE_MS: u32 = 20_000;
+
 pub struct Socket {
     fd: c_int,
+    /// TLS session handle, or -1 for plain TCP.
+    tls: c_int,
 }
 
 impl Socket {
-    pub fn connect(host: &str, port: u16, timeout_ms: u32) -> IoResult<Socket> {
+    /// Plain TCP, or TCP + TLS (system certificate store, host name and dates verified) when `tls`.
+    pub fn connect(host: &str, port: u16, timeout_ms: u32, tls: bool) -> IoResult<Socket> {
         let h = cstr(host);
         let fd = unsafe { ssh_tcp_connect(h.as_ptr(), port as c_int, timeout_ms as c_int) };
         if fd < 0 {
             return Err(IoError(alloc::format!("cannot connect to {host}:{port}")));
         }
-        Ok(Socket { fd })
+        if !tls {
+            return Ok(Socket { fd, tls: -1 });
+        }
+        let t = unsafe { ssh_tls_open(fd, h.as_ptr(), TLS_HANDSHAKE_MS as c_int) };
+        if t < 0 {
+            unsafe { ssh_sock_close(fd) };
+            return Err(IoError(alloc::format!("TLS handshake with {host} failed")));
+        }
+        Ok(Socket { fd, tls: t })
     }
     pub fn send_all(&mut self, buf: &[u8], timeout_ms: u32) -> IoResult<()> {
         if buf.is_empty() {
             return Ok(());
         }
-        let r = unsafe { ssh_send(self.fd, buf.as_ptr() as *const c_void, buf.len(), timeout_ms as c_int) };
+        let r = unsafe {
+            if self.tls >= 0 {
+                ssh_tls_send(self.tls, buf.as_ptr() as *const c_void, buf.len(), timeout_ms as c_int)
+            } else {
+                ssh_send(self.fd, buf.as_ptr() as *const c_void, buf.len(), timeout_ms as c_int)
+            }
+        };
         if r == TIMEOUT {
             return Err(IoError("send timeout".to_string()));
         }
@@ -372,7 +396,13 @@ impl Socket {
     }
     /// Ok(0) = EOF.
     pub fn recv(&mut self, buf: &mut [u8], timeout_ms: u32) -> IoResult<usize> {
-        let r = unsafe { ssh_recv(self.fd, buf.as_mut_ptr() as *mut c_void, buf.len(), timeout_ms as c_int) };
+        let r = unsafe {
+            if self.tls >= 0 {
+                ssh_tls_recv(self.tls, buf.as_mut_ptr() as *mut c_void, buf.len(), timeout_ms as c_int)
+            } else {
+                ssh_recv(self.fd, buf.as_mut_ptr() as *mut c_void, buf.len(), timeout_ms as c_int)
+            }
+        };
         if r == TIMEOUT {
             return Err(IoError("receive timeout".to_string()));
         }
@@ -385,7 +415,12 @@ impl Socket {
 
 impl Drop for Socket {
     fn drop(&mut self) {
-        unsafe { ssh_sock_close(self.fd) }
+        unsafe {
+            if self.tls >= 0 {
+                ssh_tls_close(self.tls);
+            }
+            ssh_sock_close(self.fd)
+        }
     }
 }
 

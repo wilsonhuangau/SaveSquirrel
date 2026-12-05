@@ -68,7 +68,7 @@
   <h2>使用帮助</h2>
   <h3>常见问题</h3>
   <div class="faq">
-    <details><summary>Switch 端为什么只能用 http？</summary><p>系统模块内存很小，没有 TLS。公网部署时给主机单独开一个 http 端口，网页仍走 HTTPS；设备令牌泄露后可以在网页上吊销。</p></details>
+    <details><summary>Switch 端可以用 https 吗？</summary><p>可以（实验性）：主机通过系统 ssl 服务连接，插件里把服务器端口填成 443 即可，需要主机时间正确。也可以继续用 http：公网部署时给主机单独开一个 http 端口，网页仍走 HTTPS；设备令牌泄露后可以在网页上吊销。</p></details>
     <details><summary>存档会被覆盖吗？</summary><p>不会无声覆盖：每次上传都是新版本，旧版本保留；冲突时由你选择；本地存档被替换前也会先备份。</p></details>
     <details><summary>怎么更新？</summary><p>Switch 端：Ultrahand → 囤囤鼠 → 设置 → 检查更新，重启生效。服务器：git pull &amp;&amp; docker compose up -d --build。</p></details>
     <details><summary>崩溃报告会上传什么？</summary><p>版本号、系统版本和崩溃报告里的寄存器与调用栈，内存转储会先删掉；公开在 GitHub Issues。</p></details>

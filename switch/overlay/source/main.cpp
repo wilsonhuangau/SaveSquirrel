@@ -531,13 +531,13 @@ public:
             // text box
             r->drawRect(left, y + 40, width, 50, kBox);
             r->drawRect(left, y + 88, width, 2, tsl::style::color::ColorHighlight);
-            std::string shown = "http://" + m_kb.text;
+            std::string shown = (ss::server_from_text(m_kb.text).rfind("https://", 0) == 0 ? "https://" : "http://") + m_kb.text;
             std::string vis = r->limitStringLength(shown, false, 22, width - 30);
             if (vis.size() < shown.size()) vis = "…" + shown.substr(shown.size() - std::min<size_t>(shown.size(), 26));
             int tw = r->drawString(vis.c_str(), false, left + 10, y + 74, 22, tsl::style::color::ColorText).first;
             if (m_blink < 30) r->drawRect(left + 12 + tw, y + 52, 2, 28, tsl::style::color::ColorHighlight);
             const bool ok = !ss::server_from_text(m_kb.text).empty();
-            r->drawString(m_kb.text.empty() ? "例: saves.example.com:8080 或 192.168.1.20:8080" : ok ? "地址格式正确" : "地址格式不正确",
+            r->drawString(m_kb.text.empty() ? "例: saves.example.com:443 (https) 或 192.168.1.20:8080" : ok ? "地址格式正确" : "地址格式不正确",
                           false, left, y + 112, 15, ok || m_kb.text.empty() ? tsl::style::color::ColorDescription : kRed);
             // keys
             const int top = y + 130, kh = 46, gap = 4;
@@ -617,7 +617,7 @@ public:
         list->addItem(make_button("键盘输入", "域名或 IP", []() { nav_to<KeyboardPage>(g_store.doc.config.server); }));
         list->addItem(make_button("数字输入", "仅 IP", []() { open_ip_editor(); }));
         list->addItem(new tsl::elm::CustomDrawer([](tsl::gfx::Renderer *r, s32 x, s32 y, s32, s32) {
-            r->drawString("主机只支持 http://，公网服务器请用网页上显示的主机地址", false, x + 15, y + 22, 14, tsl::style::color::ColorDescription);
+            r->drawString("端口填 443 即使用 https；其余端口使用 http://", false, x + 15, y + 22, 14, tsl::style::color::ColorDescription);
         }), 34);
         frame->setContent(list);
         return frame;

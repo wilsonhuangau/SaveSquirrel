@@ -104,9 +104,9 @@ The **Connect** page of the web back office has a ready-made `webdav.json`; copy
 ## FAQ
 
 <details>
-<summary><b>Why does the Switch side only use http?</b></summary>
+<summary><b>Can the Switch side use https?</b></summary>
 
-The sysmodule has very little memory and no TLS. When the server is on the internet, open a separate http port for consoles (set `SAVESYNC_CONSOLE_URL`) while the web UI keeps using HTTPS. A device token can only access its own account and can be revoked on the web if it leaks. If you can, connect over a VPN or your LAN.
+https is supported (experimental): the console connects through the system `ssl` service. In the overlay set the server port to `443` to use https; the console clock must be correct and the certificate must be trusted by the system (e.g. Let's Encrypt). You can still use http: open a separate http port for consoles (set `SAVESYNC_CONSOLE_URL`) while the web UI keeps using HTTPS. Over http the device token travels unencrypted; it only reaches its own account and can be revoked on the web, and a VPN or your LAN is better if you can.
 </details>
 
 <details>

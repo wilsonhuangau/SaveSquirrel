@@ -100,9 +100,9 @@ docker compose up -d --build
 ## 常见问题
 
 <details>
-<summary><b>Switch 端为什么只能用 http？</b></summary>
+<summary><b>Switch 端可以用 https 吗？</b></summary>
 
-系统模块内存很小，没有 TLS。服务器放在公网时，请给主机单独开一个 http 端口（设置 `SAVESYNC_CONSOLE_URL`），网页仍然走 HTTPS。设备令牌只能访问这个账号，泄露后可以在网页上吊销。条件允许的话建议用 VPN 或局域网连接。
+现在也支持 https（实验性）：主机通过系统自带的 ssl 服务连接，在插件的「服务器地址」里把端口填成 `443` 即可，需要主机时间正确，证书必须是系统信任的（例如 Let's Encrypt）。也可以继续用 http：给主机单独开一个 http 端口（设置 `SAVESYNC_CONSOLE_URL`），网页仍然走 HTTPS。http 方式下设备令牌是明文传输的，令牌只能访问这个账号，泄露后可以在网页上吊销，条件允许的话建议用 VPN 或局域网连接。
 </details>
 
 <details>

@@ -2,6 +2,11 @@
 
 本项目的所有重要变更都记录在这里。格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本号遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [Unreleased]
+
+### 新增
+- Switch 端支持 https（实验性）：系统模块通过系统自带的 ssl 服务连接，校验证书链、主机名和有效期；插件的服务器地址里端口填 `443` 即使用 https。仍可使用 http。需要在真机上验证。
+
 ## [0.2.0] - 2026-12-03
 
 第一个公开版本。

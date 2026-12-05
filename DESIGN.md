@@ -833,7 +833,9 @@ the console's language, publisher) → titledb regions in order → tenant `titl
   pairs at its next refresh (the shell calls `ss_refresh` every 30 s while unconfigured and
   `config.pair_code_pending` is set), then rewrites config.ini without the code. A rejected code
   is dropped; a network error keeps it.
-- Consoles cannot do TLS. `SAVESYNC_CONSOLE_URL` is the plain-http address shown to them.
+- Consoles reach the server over http, or https through the system `ssl` service (`ssh_tls_*` in
+  host.c, blocking I/O with socket timeouts; port 443 in the overlay selects it). Host builds have no
+  TLS. `SAVESYNC_CONSOLE_URL` is the address shown to them (plain http or https).
 
 ### 9.6 Web UI
 

@@ -18,11 +18,17 @@ pub struct Url {
     pub host: String,
     pub port: u16,
     pub base: String, // no trailing slash
+    /// `https://`: TLS through the host (the Switch's system ssl service).
+    pub tls: bool,
 }
 
 pub fn parse_url(s: &str) -> Result<Url> {
     let s = s.trim();
-    let rest = s.strip_prefix("http://").ok_or_else(|| Error::Bad("server url must start with http://".into()))?;
+    let (rest, tls) = match (s.strip_prefix("http://"), s.strip_prefix("https://")) {
+        (Some(r), _) => (r, false),
+        (_, Some(r)) => (r, true),
+        _ => return Err(Error::Bad("server url must start with http:// or https://".into())),
+    };
     let (auth, path) = match rest.find('/') {
         Some(i) => (&rest[..i], &rest[i..]),
         None => (rest, ""),
@@ -31,13 +37,13 @@ pub fn parse_url(s: &str) -> Result<Url> {
         Some(i) if !auth.ends_with(']') => {
             (&auth[..i], auth[i + 1..].parse::<u16>().map_err(|_| Error::Bad("bad port".into()))?)
         }
-        _ => (auth, 80),
+        _ => (auth, if tls { 443 } else { 80 }),
     };
     let host = host.trim_start_matches('[').trim_end_matches(']');
     if host.is_empty() {
         return Err(Error::Bad("empty host".into()));
     }
-    Ok(Url { host: host.to_string(), port, base: path.trim_end_matches('/').to_string() })
+    Ok(Url { host: host.to_string(), port, base: path.trim_end_matches('/').to_string(), tls })
 }
 
 pub enum Body<'a> {
@@ -167,7 +173,7 @@ impl Client {
     }
 
     pub fn request(&self, method: &str, path: &str, headers: &[(&str, String)], body: Body, sink: Sink) -> Result<Response> {
-        let sock = net(Socket::connect(&self.url.host, self.url.port, CONNECT_TIMEOUT_MS))?;
+        let sock = net(Socket::connect(&self.url.host, self.url.port, CONNECT_TIMEOUT_MS, self.url.tls))?;
         let mut conn = Conn { sock, buf: Vec::new(), pos: 0 };
 
         let (body_len, mut body_file): (u64, Option<File>) = match &body {
@@ -178,7 +184,9 @@ impl Client {
                 (f.size()?, Some(f))
             }
         };
-        let mut head = format!("{method} {}{path} HTTP/1.1\r\nHost: {}:{}\r\nConnection: close\r\nUser-Agent: savesync-core\r\n", self.url.base, self.url.host, self.url.port);
+        let default_port = if self.url.tls { 443 } else { 80 };
+        let host_hdr = if self.url.port == default_port { self.url.host.clone() } else { format!("{}:{}", self.url.host, self.url.port) };
+        let mut head = format!("{method} {}{path} HTTP/1.1\r\nHost: {host_hdr}\r\nConnection: close\r\nUser-Agent: savesync-core\r\n", self.url.base);
         if !self.token.is_empty() {
             head.push_str(&format!("Authorization: Bearer {}\r\n", self.token));
         }
